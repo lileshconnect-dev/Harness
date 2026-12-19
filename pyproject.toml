@@ -1,0 +1,2 @@
+[tool.vercel]
+entrypoint = "harness.api.main:app"
