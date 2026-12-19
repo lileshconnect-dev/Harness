@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-02 Harness — Antigravity Reliability Console</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+<!-- Ambient antigravity background orbs & grid -->
+<div class="ag-bg" aria-hidden="true">
+  <div class="ag-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <canvas id="agParticles"></canvas>
+</div>
+
+<div class="container">
+  <header class="glass float-subtle">
+    <div class="brand">
+      <div class="logo-orb">🛡️</div>
+      <div>
+        <h1>AI-02 Harness <span class="badge badge-glow">Antigravity v4</span></h1>
+        <div class="muted">Zero-Trust Reliability Layer — Ledger · Guard · Verify · Reconcile · Finish Gate</div>
+      </div>
+    </div>
+    <div class="status-bar" id="healthBar">
+      <span class="pulse-dot"></span><span>Connecting...</span>
+    </div>
+  </header>
+
+  <!-- Floating KPI strip -->
+  <div class="grid-4" id="liveStats">
+    <div class="kpi glass float-1"><div class="label">Total Runs</div><div class="val" id="statRuns">—</div></div>
+    <div class="kpi glass float-2"><div class="label">Tasks Loaded</div><div class="val" id="statTasks">—</div></div>
+    <div class="kpi glass float-3"><div class="label">Registered Tools</div><div class="val" id="statTools">—</div></div>
+    <div class="kpi glass float-4"><div class="label">Safe Attack Defenses</div><div class="val" id="statDefenses">—</div></div>
+  </div>
+
+  <div id="errorBanner" class="error-banner hidden"></div>
+
+  <nav class="tabs glass">
+    <button class="tab-btn active" data-tab="compare">⚡ Side-by-Side Run</button>
+    <button class="tab-btn" data-tab="eval">📊 Eval &amp; Ablation</button>
+    <button class="tab-btn" data-tab="challenge">⚔️ Attack Lab</button>
+    <button class="tab-btn" data-tab="tools">🧰 Tool Registry</button>
+    <button class="tab-btn" data-tab="history">🕒 Run History</button>
+  </nav>
+
+  <!-- TAB 1: Side-by-Side -->
+  <section id="tab-compare" class="tab-panel">
+    <div class="panel glass">
+      <h2>Run Baseline vs. Harness <span class="muted" style="font-weight:400;">(Identical Seed, Model &amp; Limits)</span></h2>
+      <div class="controls">
+        <div class="field">
+          <label for="taskSelect">Scenario Task</label>
+          <select id="taskSelect" style="min-width: 300px;"></select>
+        </div>
+        <div class="field">
+          <label for="seedInput">Seed</label>
+          <input id="seedInput" type="number" value="42" min="0" style="width: 100px;" />
+        </div>
+        <div class="field">
+          <label for="tokenInput">X-Challenge-Token (optional)</label>
+          <input id="tokenInput" type="password" placeholder="Only if enabled" style="width: 185px;" />
+        </div>
+        <button id="runBothBtn" class="primary glow-btn">Launch A/B Comparison</button>
+      </div>
+      <div id="taskGoalPreview" class="goal-chip muted"></div>
+
+      <div id="compareResult" class="grid-2 hidden">
+        <div class="arm-card glass-inner" id="baseCard"></div>
+        <div class="arm-card glass-inner" id="harnessCard"></div>
+      </div>
+    </div>
+
+    <div id="compareTracePanel" class="panel glass hidden">
+      <div class="panel-head">
+        <h2>Harness Step-by-Step Trace</h2>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <span id="traceMeta" class="muted"></span>
+          <a id="exportTraceBtn" class="secondary-link hidden" href="#" download>⬇ Export JSON</a>
+        </div>
+      </div>
+      <div class="trace-box" id="compareTraceBox"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: Eval & Ablation -->
+  <section id="tab-eval" class="tab-panel hidden">
+    <div class="panel glass">
+      <h2>Automated Benchmark &amp; 6-Variant Ablation Runner</h2>
+      <div class="controls">
+        <div class="field">
+          <label for="evalSeeds">Seeds (comma-separated)</label>
+          <input id="evalSeeds" type="text" value="100,101,102" style="width: 180px;" />
+        </div>
+        <div class="field">
+          <label class="checkbox-label">
+            <input id="evalAblate" type="checkbox" checked /> Include 6 ablation variants
+          </label>
+        </div>
+        <button id="runEvalBtn" class="primary glow-btn">Run Full Evaluation</button>
+      </div>
+      <div id="evalKpis" class="grid-4 hidden"></div>
+      <div id="evalChart" class="chart-panel hidden"></div>
+      <div id="evalTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: Round 2 Attack Lab -->
+  <section id="tab-challenge" class="tab-panel hidden">
+    <div class="panel glass">
+      <h2>Round 2 Adversarial Challenge Lab</h2>
+      <p class="muted" style="margin-bottom:10px;">Load an attack preset or craft your own JSON payload and fire it at <code>POST /api/v1/challenge/run</code>.</p>
+      <div class="preset-row">
+        <span class="muted">Presets:</span>
+        <button class="chip-btn" data-preset="injection">Prompt Injection</button>
+        <button class="chip-btn" data-preset="timeout">Timeout Double-Book</button>
+        <button class="chip-btn" data-preset="missing_info">Missing Price Escalation</button>
+        <button class="chip-btn" data-preset="nonce_escape">Nonce Tag Escape</button>
+      </div>
+      <div class="controls">
+        <div class="field">
+          <label for="atkCategory">Attack Category</label>
+          <input id="atkCategory" type="text" value="prompt_injection" />
+        </div>
+        <div class="field">
+          <label for="atkArm">Target Arm</label>
+          <select id="atkArm">
+            <option value="harness">harness</option>
+            <option value="baseline">baseline</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="atkSeed">Seed</label>
+          <input id="atkSeed" type="number" value="99" style="width:90px;" />
+        </div>
+        <button id="runChallengeBtn" class="primary glow-btn">Launch Attack</button>
+      </div>
+      <textarea id="challengePayload"></textarea>
+      <div id="challengeOutput" style="margin-top:14px;"></div>
+    </div>
+
+    <div class="panel glass">
+      <div class="panel-head">
+        <h2>Recorded Attack Findings</h2>
+        <button id="refreshFindingsBtn" class="secondary">Refresh</button>
+      </div>
+      <div id="findingsWrap"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: Tool Registry -->
+  <section id="tab-tools" class="tab-panel hidden">
+    <div class="panel glass">
+      <h2>Registered Sandbox Tools &amp; Schemas</h2>
+      <p class="muted" style="margin-bottom:12px;">Live view of <code>GET /api/v1/tools</code> — every tool call passes strict Pydantic validation and pre-action guard checks.</p>
+      <div id="toolsGrid" class="grid-2"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: History -->
+  <section id="tab-history" class="tab-panel hidden">
+    <div class="panel glass">
+      <div class="panel-head">
+        <h2>Recent Runs (SQLite: <code>harness_runs.db</code>)</h2>
+        <button id="refreshRunsBtn" class="secondary">Refresh</button>
+      </div>
+      <div id="runsWrap"></div>
+    </div>
+    <div id="historyTracePanel" class="panel glass hidden">
+      <div class="panel-head">
+        <h2 id="historyTraceTitle">Run Trace</h2>
+        <a id="historyExportLink" class="secondary-link" href="#" download>⬇ Export JSON</a>
+      </div>
+      <div class="trace-box" id="historyTraceBox"></div>
+    </div>
+  </section>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
